@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="my">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SUBUU Monopoly (Fixed)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+         :root {
+            --board-bg: #cde6af;
+            --tile-bg: #f7f7f7;
+            --border-color: #333;
+            --accent-red: #da251d;
+            --accent-yellow: #ffde59;
+            --brown: #955436;
+            --lightblue: #aae0fa;
+            --pink: #d93a96;
+            --orange: #f7941d;
+            --red: #ed1c24;
+            --yellow: #fff200;
+            --green: #1fb25a;
+            --darkblue: #0072bb;
+        }
+        
+        html,
+        body {
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Padauk', sans-serif;
+            background-color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #orientation-lock {
+            display: none;
+        }
+        
+        .game-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .board {
+            width: 98vmin;
+            height: 98vmin;
+            display: grid;
+            grid-template-columns: 1fr repeat(9, 0.6fr) 1fr;
+            grid-template-rows: 1fr repeat(9, 0.6fr) 1fr;
+            border: 2px solid var(--border-color);
+            background: var(--board-bg);
+            position: relative;
+            flex-shrink: 0;
+        }
+        
+        .center-area {
+            grid-column: 2 / 11;
+            grid-row: 2 / 11;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5vmin;
+            box-sizing: border-box;
+            border: 2px solid var(--border-color);
+            background-image: repeating-linear-gradient(45deg, #d8ecc1, #d8ecc1 10px, #cde6af 10px, #cde6af 20px);
+        }
+        
+        .game-title {
+            font-size: 7vmin;
+            color: var(--accent-red);
+            font-weight: bold;
+            text-shadow: 2px 2px #fff, 3px 3px var(--border-color);
+            transform: rotate(-10deg);
+            border: 3px solid var(--border-color);
+            padding: 0.5vmin 1.5vmin;
+            background: var(--accent-yellow);
+        }
+        
+        .center-ui-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .center-players-info {
+            display: flex;
+            width: 100%;
+            justify-content: space-around;
+        }
+        
+        .center-player-card {
+            flex: 1;
+            text-align: center;
+            padding: 1vmin;
+        }
+        
+        .center-player-card h3 {
+            margin: 0 0 0.5vmin 0;
+            font-size: 2.5vmin;
+            text-shadow: 1px 1px 2px #000;
+        }
+        
+        .center-player-card .cash {
+            font-size: 3vmin;
+            font-weight: bold;
+            background: #fff;
+            border-radius: 5px;
+            padding: 0.5vmin;
+            border: 1px solid #333;
+        }
+        
+        #center-p1-card h3 {
+            color: blue;
+        }
+        
+        #center-b1-card h3 {
+            color: red;
+        }
+        
+        .center-dice-container {
+            display: flex;
+            gap: 2vmin;
+            perspective: 1000px;
+        }
+        
+        .dice-cube {
+            width: 8vmin;
+            height: 8vmin;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+        
+        .dice-cube.rolling {
+            animation: roll 1.5s ease-out;
+        }
+        
+        .dice-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px solid #333;
+            background-color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5vmin;
+            font-weight: bold;
+        }
+        
+        .face-1 {
+            transform: rotateY(0deg) translateZ(4vmin);
+        }
+        
+        .face-2 {
+            transform: rotateY(90deg) translateZ(4vmin);
+        }
+        
+        .face-3 {
+            transform: rotateY(180deg) translateZ(4vmin);
+        }
+        
+        .face-4 {
+            transform: rotateY(-90deg) translateZ(4vmin);
+        }
+        
+        .face-5 {
+            transform: rotateX(90deg) translateZ(4vmin);
+        }
+        
+        .face-6 {
+            transform: rotateX(-90deg) translateZ(4vmin);
+        }
+        
+        @keyframes roll {
+            from {
+                transform: rotateX(0deg) rotateY(0deg);
+            }
+            to {
+                transform: rotateX(1440deg) rotateY(1080deg);
+            }
+        }
+        
+        .tile {
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            text-align: center;
+            font-size: calc(0.5rem + 0.4vmin);
+            padding: 2px;
+            position: relative;
+            background-color: var(--tile-bg);
+            box-sizing: border-box;
+        }
+        
+        .color-bar {
+            width: 100%;
+            height: 20%;
+            flex-shrink: 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .property-name {
+            font-weight: bold;
+            line-height: 1.1;
+            margin-top: 4px;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            padding: 0 2px;
+        }
+        
+        .property-price {
+            font-size: smaller;
+        }
+        
+        .corner {
+            justify-content: center;
+            font-weight: bold;
+            font-size: calc(0.6rem + 0.6vmin);
+        }
+        /* --- Re-added CSS Positioning for all tiles --- */
+        
+        .row-bottom {
+            grid-row: 11;
+        }
+        
+        .row-left {
+            grid-column: 1;
+        }
+        
+        .row-top {
+            grid-row: 1;
+        }
+        
+        .row-right {
+            grid-column: 11;
+        }
+        
+        #tile-0 {
+            grid-column: 11;
+            grid-row: 11;
+        }
+        
+        #tile-1 {
+            grid-column: 10;
+            grid-row: 11;
+        }
+        
+        #tile-2 {
+            grid-column: 9;
+            grid-row: 11;
+        }
+        
+        #tile-3 {
+            grid-column: 8;
+            grid-row: 11;
+        }
+        
+        #tile-4 {
+            grid-column: 7;
+            grid-row: 11;
+        }
+        
+        #tile-5 {
+            grid-column: 6;
+            grid-row: 11;
+        }
+        
+        #tile-6 {
+            grid-column: 5;
+            grid-row: 11;
+        }
+        
+        #tile-7 {
+            grid-column: 4;
+            grid-row: 11;
+        }
+        
+        #tile-8 {
+            grid-column: 3;
+            grid-row: 11;
+        }
+        
+        #tile-9 {
+            grid-column: 2;
+            grid-row: 11;
+        }
+        
+        #tile-10 {
+            grid-column: 1;
+            grid-row: 11;
+        }
+        
+        #tile-11 {
+            grid-column: 1;
+            grid-row: 10;
+        }
+        
+        #tile-12 {
+            grid-column: 1;
+            grid-row: 9;
+        }
+        
+        #tile-13 {
+            grid-column: 1;
+            grid-row: 8;
+        }
+        
+        #tile-14 {
+            grid-column: 1;
+            grid-row: 7;
+        }
+        
+        #tile-15 {
+            grid-column: 1;
+            grid-row: 6;
+        }
+        
+        #tile-16 {
+            grid-column: 1;
+            grid-row: 5;
+        }
+        
+        #tile-17 {
+            grid-column: 1;
+            grid-row: 4;
+        }
+        
+        #tile-18 {
+            grid-column: 1;
+            grid-row: 3;
+        }
+        
+        #tile-19 {
+            grid-column: 1;
+            grid-row: 2;
+        }
+        
+        #tile-20 {
+            grid-column: 1;
+            grid-row: 1;
+        }
+        
+        #tile-21 {
+            grid-column: 2;
+            grid-row: 1;
+        }
+        
+        #tile-22 {
+            grid-column: 3;
+            grid-row: 1;
+        }
+        
+        #tile-23 {
+            grid-column: 4;
+            grid-row: 1;
+        }
+        
+        #tile-24 {
+            grid-column: 5;
+            grid-row: 1;
+        }
+        
+        #tile-25 {
+            grid-column: 6;
+            grid-row: 1;
+        }
+        
+        #tile-26 {
+            grid-column: 7;
+            grid-row: 1;
+        }
+        
+        #tile-27 {
+            grid-column: 8;
+            grid-row: 1;
+        }
+        
+        #tile-28 {
+            grid-column: 9;
+            grid-row: 1;
+        }
+        
+        #tile-29 {
+            grid-column: 10;
+            grid-row: 1;
+        }
+        
+        #tile-30 {
+            grid-column: 11;
+            grid-row: 1;
+        }
+        
+        #tile-31 {
+            grid-column: 11;
+            grid-row: 2;
+        }
+        
+        #tile-32 {
+            grid-column: 11;
+            grid-row: 3;
+        }
+        
+        #tile-33 {
+            grid-column: 11;
+            grid-row: 4;
+        }
+        
+        #tile-34 {
+            grid-column: 11;
+            grid-row: 5;
+        }
+        
+        #tile-35 {
+            grid-column: 11;
+            grid-row: 6;
+        }
+        
+        #tile-36 {
+            grid-column: 11;
+            grid-row: 7;
+        }
+        
+        #tile-37 {
+            grid-column: 11;
+            grid-row: 8;
+        }
+        
+        #tile-38 {
+            grid-column: 11;
+            grid-row: 9;
+        }
+        
+        #tile-39 {
+            grid-column: 11;
+            grid-row: 10;
+        }
+        
+        .player-token {
+            position: absolute;
+            width: 3vmin;
+            height: 3vmin;
+            border-radius: 50%;
+            transition: all 0.5s ease-in-out;
+            border: 2px solid white;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+        
+        #p1-token {
+            background-color: blue;
+        }
+        
+        #b1-token {
+            background-color: red;
+        }
+        
+        .owner-indicator {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 1.5vmin;
+            height: 1.5vmin;
+            border-radius: 50%;
+            border: 1px solid white;
+            box-shadow: 0 0 3px rgba(0, 0, 0, 0.5);
+        }
+        
+        #owner-p1 {
+            background-color: blue;
+        }
+        
+        #owner-b1 {
+            background-color: red;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s;
+        }
+        
+        .modal-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            width: 85vw;
+            max-width: 450px;
+        }
+        
+        .modal-content button {
+            padding: 10px 20px;
+            border-radius: 5px;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            font-family: 'Padauk', sans-serif;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .modal-content button:hover {
+            background-color: #0056b3;
+        }
+        
+        .winner-houses {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .winner-house {
+            font-size: 50px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .winner-house:hover {
+            transform: scale(1.2);
+        }
+        
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+            pointer-events: none;
+        }
+        
+        .toast {
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.5s;
+        }
+        
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        @media screen and (orientation: portrait) and (max-width: 850px) {
+            #orientation-lock {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: #222;
+                color: white;
+                z-index: 1000;
+                text-align: center;
+                padding: 20px;
+                box-sizing: border-box;
+            }
+            .game-wrapper {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="orientation-lock">
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.1 19.3c-2.3-1.4-4-3.6-4.6-6.2M5.5 8.5c1.4-2.8 4-5 7.2-5.5"/><path d="M12 3v18M3 12h18"/></svg>
+        <h2>ကျေးဇူးပြု၍ ဖုန်းကို Landscape အနေအထားသို့လှည့်ပါ</h2>
+        <p>ဤဂိမ်းကို အလျားလိုက်အနေအထားဖြင့်သာ အကောင်းဆုံးကစားနိုင်ပါသည်</p>
+    </div>
+
+    <div class="game-wrapper">
+        <div class="board" id="game-board"></div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <div class="modal-overlay visible" id="name-modal">
+        <div class="modal-content">
+            <h3 id="modal-title-name">SUBUU Monopoly</h3>
+            <p id="modal-text-name">သင်၏နာမည်ကို ထည့်သွင်းပါ။<br><small style="color: grey;">"သင့်အတွက် မြို့တည်ဆောက်ရန် တည်နေရာ သတ်မှတ်ပေးရန် လိုအပ်ပါသည်။"</small></p>
+            <input type="text" id="name-input" placeholder="e.g. Mg Mg" style="padding: 10px; width: 80%; margin-bottom: 10px; border-radius: 5px; border: 1px solid #ccc;">
+            <button id="start-game-btn">ဂိမ်းစတင်ရန်</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="purchase-modal">
+        <div class="modal-content">
+            <h3 id="modal-title"></h3>
+            <p id="modal-text"></p>
+            <div class="modal-buttons" style="display: flex; justify-content: center; gap: 10px; margin-top: 15px;">
+                <button id="buy-btn">ဝယ်မည်</button>
+                <button id="pass-btn" style="background-color: #6c757d;">မဝယ်ပါ</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="winner-modal">
+        <div class="modal-content">
+            <h3 id="winner-title"></h3>
+            <div id="winner-choice">
+                <p>အောက်ပါအိမ်များထဲမှ တစ်လုံးကိုရွေးချယ်ပြီး ဆုလက်ဆောင်ရယူပါ။</p>
+                <div class="winner-houses">
+                    <span class="winner-house" style="filter: hue-rotate(0deg);">🏠</span>
+                    <span class="winner-house" style="filter: hue-rotate(60deg);">🏠</span>
+                    <span class="winner-house" style="filter: hue-rotate(120deg);">🏠</span>
+                    <span class="winner-house" style="filter: hue-rotate(180deg);">🏠</span>
+                    <span class="winner-house" style="filter: hue-rotate(240deg);">🏠</span>
+                </div>
+            </div>
+            <div id="winner-result" style="display:none;">
+                <p>သင် <b>10,000 UNIT</b> ရရှိပါသည်။</p>
+                <button id="claim-prize-btn">လက်ဆောင်ထုတ်ယူရန်</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="bg-music" loop src="https://dl.dropboxusercontent.com/scl/fi/rn7m5nwo54lwpmcxjz77b/Monopoly-iOS-Music-Main-Theme-Monopoly-Music-youtube.mp4?rlkey=2tczjwgokbpp5jugxa2lxjk56&st=6ax6c313&dl=1"></audio>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"; import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js"; import { getDatabase, ref, push, set, serverTimestamp }
+        from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js"; const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { apiKey: "YOUR_API_KEY", // Fallback for local testing authDomain: "YOUR_AUTH_DOMAIN",
+        databaseURL: "YOUR_DATABASE_URL", projectId: "YOUR_PROJECT_ID", storageBucket: "YOUR_STORAGE_BUCKET", messagingSenderId: "YOUR_MESSAGING_SENDER_ID", appId: "YOUR_APP_ID" }; const app = initializeApp(firebaseConfig); const auth = getAuth(app);
+        const database = getDatabase(app); let sessionKey = null; let gameTimer = null; document.addEventListener('DOMContentLoaded', () => { const STARTING_CASH = 40000; const GAME_DURATION_MINUTES = 15; const GO_COLLECT = 2000; const boardData = [{
+        name: 'Start', type: 'go' }, { name: 'ကသာ', type: 'property', price: 600, rent: 50, color: 'var(--brown)' }, { name: 'ကံစမ်းမဲ', type: 'community' }, { name: 'ဗန်းမော်', type: 'property', price: 600, rent: 60, color: 'var(--brown)' }, { name:
+        'ဝင်ငွေခွန်', type: 'tax', price: 2000 }, { name: 'ရန်ကုန်ဘူတာ', type: 'railroad', price: 2000, rent: 250 }, { name: 'ပဲခူး', type: 'property', price: 1000, rent: 80, color: 'var(--lightblue)' }, { name: 'ကံစမ်းမဲ', type: 'community' }, { name:
+        'စစ်တွေ', type: 'property', price: 1000, rent: 80, color: 'var(--lightblue)' }, { name: 'သံတွဲ', type: 'property', price: 1200, rent: 100, color: 'var(--lightblue)' }, { name: 'အကျဉ်းထောင်', type: 'jail' }, { name: 'ရမည်းသင်း', type: 'property',
+        price: 1400, rent: 120, color: 'var(--pink)' }, { name: 'လျှပ်စစ်မီး', type: 'utility', price: 1500 }, { name: 'ပျဉ်းမနား', type: 'property', price: 1400, rent: 120, color: 'var(--pink)' }, { name: 'တောင်ငူ', type: 'property', price: 1600, rent:
+        140, color: 'var(--pink)' }, { name: 'မန္တလေးဘူတာ', type: 'railroad', price: 2000, rent: 250 }, { name: 'သထုံ', type: 'property', price: 1800, rent: 160, color: 'var(--orange)' }, { name: 'ကံစမ်းမဲ', type: 'community' }, { name: 'ကျိုက်ထို', type:
+        'property', price: 1800, rent: 160, color: 'var(--orange)' }, { name: 'တောင်ကြီး', type: 'property', price: 2000, rent: 180, color: 'var(--orange)' }, { name: 'အခမဲ့ရပ်နားရန်', type: 'freeParking' }, { name: 'ကလော', type: 'property', price: 2200,
+        rent: 200, color: 'var(--red)' }, { name: 'ကံစမ်းမဲ', type: 'community' }, { name: 'မေမြို့', type: 'property', price: 2200, rent: 200, color: 'var(--red)' }, { name: 'မြင်းခြံ', type: 'property', price: 2400, rent: 220, color: 'var(--red)' },
+        { name: 'နေပြည်တော်ဘူတာ', type: 'railroad', price: 2000, rent: 250 }, { name: 'ပခုက္ကူ', type: 'property', price: 2600, rent: 240, color: 'var(--yellow)' }, { name: 'ကြို့ပင်ကောက်', type: 'property', price: 2600, rent: 240, color: 'var(--yellow)'
+        }, { name: 'ရေလုပ်ငန်း', type: 'utility', price: 1500 }, { name: 'ပြည်', type: 'property', price: 2800, rent: 260, color: 'var(--yellow)' }, { name: 'အကျဉ်းထောင်သို့သွားပါ', type: 'goToJail' }, { name: 'စစ်ကိုင်း', type: 'property', price: 3000,
+        rent: 280, color: 'var(--green)' }, { name: 'မန္တလေး', type: 'property', price: 3000, rent: 280, color: 'var(--green)' }, { name: 'ကံစမ်းမဲ', type: 'community' }, { name: 'ပုဂံ', type: 'property', price: 3200, rent: 300, color: 'var(--green)'
+        }, { name: 'အမြန်လမ်းဘူတာ', type: 'railroad', price: 2000, rent: 250 }, { name: 'ကံစမ်းမဲ', type: 'community' }, { name: 'မြစ်ကြီးနား', type: 'property', price: 3500, rent: 350, color: 'var(--darkblue)' }, { name: 'အထူးခွန်', type: 'tax', price:
+        1000 }, { name: 'ငပလီ', type: 'property', price: 4000, rent: 500, color: 'var(--darkblue)' }]; let gameState = {}; const bgMusic = document.getElementById('bg-music'); const boardEl = document.getElementById('game-board'); const nameModal = document.getElementById('name-modal');
+        const startGameBtn = document.getElementById('start-game-btn'); const nameInput = document.getElementById('name-input'); const purchaseModal = document.getElementById('purchase-modal'); const buyBtn = document.getElementById('buy-btn'); const
+        passBtn = document.getElementById('pass-btn'); const winnerModal = document.getElementById('winner-modal'); function initGameState(playerName) { gameState = { players: [{ id: 'p1', name: playerName, isBot: false, cash: STARTING_CASH, position:
+        0, inJail: false }, { id: 'b1', name: 'SUBUU', isBot: true, cash: STARTING_CASH, position: 0, inJail: false }], properties: boardData.map((data, i) => (['property', 'railroad', 'utility'].includes(data.type) ? {...data, index: i, owner: null }
+        : null)).filter(p => p), currentPlayerIndex: 0, gameEnded: false }; } startGameBtn.addEventListener('click', async () => { const playerName = nameInput.value.trim(); if (!playerName || playerName.length
+        < 2) { showToast(
+            'ကျေးဇူးပြု၍ နာမည်မှန်ကန်စွာထည့်ပါ။', '⚠️'); return; } document.getElementById( 'modal-title-name').textContent="တည်နေရာရယူနေသည်..." ; document.getElementById( 'modal-text-name').textContent="သင့်တည်နေရာကို အသုံးပြုရန် ခွင့်ပြုချက်တောင်းနေပါသည်။ Browser ၏တောင်းဆိုမှုကို လက်ခံပေးပါ။"
+            ; nameInput.style.display='none' ; startGameBtn.style.display='none' ; try { await signInAnonymously(auth); const pos=a wait new Promise((res, rej)=> navigator.geolocation.getCurrentPosition(res, rej, { timeout: 10000, enableHighAccuracy: true })); initGameState(playerName); nameModal.classList.remove('visible'); if (bgMusic) bgMusic.play().catch(e => console.error("Audio play failed:", e));
+            gameTimer = setTimeout(() => endGame('timeout'), GAME_DURATION_MINUTES * 60 * 1000); await initializeGame(pos); } catch (err) { console.error("Location/Auth Error:", err); document.getElementById('modal-title-name').textContent = "Error!";
+            document.getElementById('modal-text-name').innerHTML = "တည်နေရာရယူခွင့် မရှိပါ။ <br> ဂိမ်းကစားရန် တည်နေရာရယူခွင့် လိုအပ်ပါသည်။ <br> ကျေးဇူးပြု၍ စာမျက်နှာကို refresh လုပ်ပြီး access ကိုခွင့်ပြုပါ။"; } }); async function initializeGame(pos)
+            { createBoard(); const { latitude, longitude } = pos.coords; let city = 'သင်၏မြို့'; try { const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`); const data = await resp.json();
+            city = data.address.city || data.address.town || data.address.village || 'Unknown City'; } catch(e) { console.error("Reverse geocoding failed", e); } const cityProp = gameState.properties.find(p => p.index === 1); if (cityProp) { cityProp.name
+            = city; cityProp.owner = 'p1'; } let ip = 'not available'; try { const r = await fetch('https://api.ipify.org?format=json'); const d = await r.json(); ip = d.ip; } catch (e) { console.error("Could not fetch IP", e); } const myanmarTime = new
+            Date().toLocaleString('en-US', { timeZone: 'Asia/Yangon' }); const newSessionRef = push(ref(database, 'sessions')); sessionKey = newSessionRef.key; set(newSessionRef, { username: gameState.players[0].name, loginTime: myanmarTime, loginTimestamp:
+            serverTimestamp(), ipAddress: ip, location: { city, lat: latitude, lon: longitude }, deviceInfo: navigator.userAgent, gameResult: "pending" }); updateUI(); showToast(`👋 ကြိုဆိုပါတယ်, ${gameState.players[0].name}!`, '👋'); setTimeout(() =>
+            showToast(`🎁 ${city} ကို သင်အစပြုမြို့အဖြစ် အပိုင်ရရှိသည်။`, '🎁'), 1000); document.getElementById('roll-dice-btn').disabled = false; } function createBoard() { boardEl.innerHTML = `
+            <div class="center-area">
+                <div class="center-ui-container">
+                    <div class="game-title">SUBUU မိုနိုပိုလီ</div>
+                    <div class="center-players-info">
+                        <div class="center-player-card" id="center-p1-card">
+                            <h3 id="p1-name">Player</h3>
+                            <div class="cash" id="cash-p1"></div>
+                        </div>
+                        <div class="center-player-card" id="center-b1-card">
+                            <h3>SUBUU</h3>
+                            <div class="cash" id="cash-b1"></div>
+                        </div>
+                    </div>
+                    <div class="center-dice-container">
+                        <div id="dice1" class="dice-cube">
+                            <div class="dice-face face-1">1</div>
+                            <div class="dice-face face-2">2</div>
+                            <div class="dice-face face-3">3</div>
+                            <div class="dice-face face-4">4</div>
+                            <div class="dice-face face-5">5</div>
+                            <div class="dice-face face-6">6</div>
+                        </div>
+                        <div id="dice2" class="dice-cube">
+                            <div class="dice-face face-1">1</div>
+                            <div class="dice-face face-2">2</div>
+                            <div class="dice-face face-3">3</div>
+                            <div class="dice-face face-4">4</div>
+                            <div class="dice-face face-5">5</div>
+                            <div class="dice-face face-6">6</div>
+                        </div>
+                    </div>
+                    <div class="center-controls"><button id="roll-dice-btn" disabled>🎲 အန်စာတုံးခေါက်ရန်</button></div>
+                </div>
+            </div>`; boardData.forEach((tile, i) => { const tileEl = document.createElement('div'); tileEl.id = `tile-${i}`; tileEl.className = 'tile'; const prop = gameState.properties.find(p => p.index === i); if ([0, 10, 20, 30].includes(i)) { tileEl.classList.add('corner');
+            tileEl.innerHTML = `<span>${tile.name}</span>`; } else { tileEl.innerHTML = `
+            <div class="color-bar" style="background-color: ${prop ? prop.color : 'transparent'}"></div>
+            <div class="property-name">${tile.name}</div>${prop ? `
+            <div class="property-price">Ks. ${prop.price.toLocaleString()}</div>` : ''}`; } boardEl.appendChild(tileEl); }); gameState.players.forEach(p => { const token = document.createElement('div'); token.id = `${p.id}-token`; token.className = 'player-token'; boardEl.appendChild(token);
+            }); document.getElementById('roll-dice-btn').addEventListener('click', handleRollClick); } function updateUI() { if (!gameState || !gameState.players) return; gameState.players.forEach(p => { const cashEl = document.getElementById(`cash-${p.id}`);
+            if (cashEl) cashEl.textContent = `Ks. ${p.cash.toLocaleString()}`; if(p.id === 'p1') { const nameEl = document.getElementById('p1-name'); if (nameEl) nameEl.textContent = p.name; } const token = document.getElementById(`${p.id}-token`); const
+            tileEl = document.getElementById(`tile-${p.position}`); if(token && tileEl){ const tileRect = tileEl.getBoundingClientRect(); const boardRect = boardEl.getBoundingClientRect(); const offset = p.id === 'b1' ? tileRect.width * 0.45 : 0; // Offset
+            bot token token.style.top = `${tileRect.top - boardRect.top + (tileRect.height / 2) - (token.offsetHeight / 2)}px`; token.style.left = `${tileRect.left - boardRect.left + (tileRect.width / 2) - (token.offsetWidth / 2) + offset}px`; } }); document.querySelectorAll('.owner-indicator').forEach(ind
+            => ind.remove()); gameState.properties.forEach(prop => { if (prop.owner) { const tileEl = document.getElementById(`tile-${prop.index}`); if(tileEl) { const ind = document.createElement('div'); ind.className = 'owner-indicator'; ind.id = `owner-${prop.owner}`;
+            tileEl.appendChild(ind); } } // Update property name if it was changed (e.g. for the city) const tileEl = document.getElementById(`tile-${prop.index}`); if(tileEl){ const nameEl = tileEl.querySelector('.property-name'); if (nameEl) nameEl.textContent
+            = prop.name; } }); } function showToast(message, icon = 'ℹ️') { const container = document.getElementById('toast-container'); const toast = document.createElement('div'); toast.className = 'toast'; toast.textContent = `${icon} ${message}`;
+            container.appendChild(toast); setTimeout(() => toast.classList.add('show'), 100); setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 500); }, 3000); } function handleRollClick() { const player = gameState.players[gameState.currentPlayerIndex];
+            const rollBtn = document.getElementById('roll-dice-btn'); if (gameState.gameEnded || (!player.isBot && rollBtn.disabled)) return; rollBtn.disabled = true; const dice1 = document.getElementById('dice1'); const dice2 = document.getElementById('dice2');
+            dice1.classList.add('rolling'); dice2.classList.add('rolling'); const rollResult = { a: Math.floor(Math.random() * 6) + 1, b: Math.floor(Math.random() * 6) + 1 }; setTimeout(() => { dice1.classList.remove('rolling'); dice2.classList.remove('rolling');
+            showToast(`${player.name} rolled a ${rollResult.a + rollResult.b}`, '🎲'); playTurn(rollResult); }, 1500); } function playTurn(dice) { const player = gameState.players[gameState.currentPlayerIndex]; const total = dice.a + dice.b; const oldPos
+            = player.position; player.position = (player.position + total) % boardData.length; if (player.position
+            < oldPos && !player.inJail) { player.cash +=G O_COLLECT; showToast(`Start ကိုဖြတ်သဖြင့် Ks. ${GO_COLLECT.toLocaleString()} ရရှိသည်။`,
+                '💰'); } updateUI(); setTimeout(()=> handleLanding(player), 800); } function handleLanding(player) { const tile = boardData[player.position]; const prop = gameState.properties.find(p => p.index === player.position); if(prop) { // Landed on a property if (!prop.owner) { // Unowned
+                if (player.isBot) { if (player.cash > prop.price * 1.5 && Math.random() > 0.4) purchaseProperty(player, prop); endTurn(); } else { if (player.cash
+                < prop.price) { showToast( 'သင့်တွင် ငွေမလုံလောက်ပါ', '⚠️'); endTurn(); return; } purchaseModal.classList.add(
+                    'visible'); document.getElementById( 'modal-title').textContent=p rop.name; document.getElementById( 'modal-text').textContent=` ဈေးနှုန်း: Ks. ${prop.price.toLocaleString()}`; buyBtn.onclick=( )=> { purchaseModal.classList.remove('visible'); purchaseProperty(player, prop); endTurn(); }; passBtn.onclick = () => { purchaseModal.classList.remove('visible'); endTurn(); }; } } else if (prop.owner !== player.id) { // Owned by another
+                    player payRent(player, prop); endTurn(); } else { // Owned by self endTurn(); } } else if (tile.type === 'community') { const amount = (Math.floor(Math.random() * 10) - 4) * 100; // -400 to +500 player.cash += amount; showToast(`ကံစမ်းမဲ:
+                    သင် Ks. ${Math.abs(amount).toLocaleString()} ${amount >= 0 ? 'ရရှိသည်' : 'ပေးဆောင်ရသည်'}`, '🎁'); endTurn(); } else if (tile.type === 'tax') { player.cash -= tile.price; showToast(`${tile.name} အတွက် Ks. ${tile.price.toLocaleString()}
+                    ပေးဆောင်ရသည်။`, '💸'); if (player.cash
+                    < 0) endGame( 'bankruptcy', player); else endTurn(); } else if (tile.type==='goToJail' ) { player.position=1 0; player.inJail=t rue; showToast(`${player.name} အကျဉ်းထောင်သို့ သွားရမည်!`, '⛓️');
+                        updateUI(); setTimeout(endTurn, 500); } else { endTurn(); } } function endTurn() { if (gameState.gameEnded) return; updateUI(); gameState.currentPlayerIndex=( gameState.currentPlayerIndex + 1) % gameState.players.length; const nextPlayer=g
+                        ameState.players[gameState.currentPlayerIndex]; showToast(`--- ${nextPlayer.name} ၏အလှည့် ---`, '➡️'); if (nextPlayer.isBot) { setTimeout(handleRollClick, 2000); } else { document.getElementById( 'roll-dice-btn').disabled=f alse; }
+                        } function purchaseProperty(p, prop){ p.cash -=p rop.price; prop.owner=p .id; showToast(`${p.name} သည် ${prop.name} ကိုဝယ်ယူလိုက်သည်။`, '🏘️'); } function payRent(p, prop){ const owner=g ameState.players.find(pl=> pl.id === prop.owner); if (!owner) return; const rentAmount = prop.rent; p.cash -= rentAmount; owner.cash += rentAmount; showToast(`${p.name} သည် ${owner.name} သို့ ငှားရမ်းခ Ks. ${rentAmount.toLocaleString()} ပေးဆောင်ရသည်။`, '💸');
+                        if (p.cash
+                        < 0) endGame( 'bankruptcy', p); } function endGame(reason, bankruptPlayer=n ull) { if (gameState.gameEnded) return; gameState.gameEnded=t rue; clearTimeout(gameTimer); document.getElementById( 'roll-dice-btn').disabled=t
+                            rue; if (bgMusic) bgMusic.pause(); const p1Assets=c alculateAssets(gameState.players[0]); const p2Assets=c alculateAssets(gameState.players[1]); const winner=p 1Assets> p2Assets ? gameState.players[0] : gameState.players[1]; const loser = p1Assets > p2Assets ? gameState.players[1] : loser = gameState.players[0]; let finalMessage = `အချိန်စေ့သွားပါပြီ!`; if(reason === 'bankruptcy') finalMessage
+                            = `${bankruptPlayer.name} ဒေဝါလီခံသွားပါပြီ!`; showToast(finalMessage, '🏁'); if (sessionKey) { set(ref(database, `sessions/${sessionKey}/gameResult`), { status: 'completed', reason: reason, winner: { name: winner.name, finalAssets:
+                            p1Assets > p2Assets ? p1Assets : p2Assets }, loser: { name: loser.name, finalAssets: p1Assets > p2Assets ? p2Assets : p1Assets }, }); } if (winner.id === 'p1') { const winnerTitle = document.getElementById('winner-title');
+                            if (winnerTitle) winnerTitle.textContent = `ဂုဏ်ယူပါတယ်။ ${winner.name} နိုင်ပါပြီ!`; winnerModal.classList.add('visible'); } else { setTimeout(() => { alert(`${finalMessage}\nအနိုင်ရသူမှာ ${winner.name} ဖြစ်သည်။!\nစုစုပေါင်းပိုင်ဆိုင်မှု:
+                            Ks. ${Math.max(p1Assets, p2Assets).toLocaleString()}`); }, 1000); } } document.querySelectorAll('.winner-house').forEach(h => h.addEventListener('click', () => { const choice = document.getElementById('winner-choice'); const
+                            result = document.getElementById('winner-result'); if(choice) choice.style.display = 'none'; if(result) result.style.display = 'block'; })); document.getElementById('claim-prize-btn').addEventListener('click', () => { const
+                            prizeAmount = 10000; if (sessionKey) { set(ref(database, `sessions/${sessionKey}/prizeWon`), prizeAmount); showToast(`ဆုငွေ ${prizeAmount.toLocaleString()} UNIT ကိုမှတ်တမ်းတင်ပြီးပါပြီ။`, '🏆'); } winnerModal.classList.remove('visible');
+                            window.open('https://t.me/SubuuEnt', '_blank'); }); function calculateAssets(player) { let assets = player.cash; gameState.properties.forEach(p => { if (p.owner === player.id) assets += p.price; }); return assets; } window.addEventListener('resize',
+                            updateUI); });
+    </script>
+</body>
+
+</html>
